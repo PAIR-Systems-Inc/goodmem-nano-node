@@ -15,8 +15,18 @@ Top-1 and top-10 counts give the number of queries with at least one judged-rele
 | all-MiniLM-L6-v2 | 151 | 238 | 0.646 |
 | PostgreSQL tsvector (ts_rank) | 137 | 222 | 0.582 |
 | SQLite FTS5 BM25 | 167 | 254 | 0.687 |
+| pg_textsearch BM25 (English) | 161 | 254 | 0.688 |
+| ParadeDB BM25 (default) | 160 | 241 | 0.661 |
+| ParadeDB BM25 (English stemmer) | 166 | 247 | 0.685 |
+| PGroonga (default term-frequency score) | 10 | 54 | 0.096 |
+| PGroonga (default score, English query stop words removed) | 63 | 153 | 0.343 |
+| PGroonga (TF-IDF) | 85 | 200 | 0.463 |
+| PGroonga (TF-IDF, English query stop words removed) | 91 | 203 | 0.473 |
+| VectorChord BM25 (Gemini 2.5 SentencePiece) | 160 | 234 | 0.647 |
 
-Potion found a relevant document in the top ten on five queries where BM25 missed. BM25 succeeded on 110 queries where Potion missed. Both succeeded on 144 and both missed on 41.
+Potion found a relevant document in the top ten on five queries where SQLite BM25 missed. SQLite BM25 succeeded on 110 queries where Potion missed. Both succeeded on 144 and both missed on 41.
+
+The PGroonga default scorer counts occurrences of any query word. For the claim “ADAR1 binds to Dicer to cleave pre-miRNA,” its first result was a paper about placebo-controlled trials. The only query word in its title and abstract was “to,” repeated 50 times, and its score was 50. Switching only the scorer to TF-IDF raised top-ten hits from 54 to 200 by downweighting words that occur across many abstracts. Removing PostgreSQL’s English stop words from the query raised that count to 203. All four PGroonga runs used the same index definition. [Groonga scorer documentation](https://groonga.org/docs/reference/scorers/scorer_tf_idf.html)
 
 ## Reproduce
 
@@ -30,3 +40,26 @@ python3 evaluate.py
 To run just PostgreSQL, use `python3 evaluate.py --postgres-only` in the directory containing the archive. On a Debian or Ubuntu host with PostgreSQL 17 and postgresql-common installed, `pg_virtualenv -v 17 python3 evaluate.py --postgres-only` creates a disposable cluster for the run. This mode runs independently of the encoder endpoints.
 
 The script verifies the archive before evaluating. Corpus files and generated vectors are unnecessary for storing the results.
+
+## PostgreSQL extension runs
+
+Each engine ran in a separate PostgreSQL 17 container with one CPU, 256 MiB of RAM, and swap disabled. PostgreSQL used 16 MiB of shared buffers, 32 MiB of maintenance work memory, 2 MiB of work memory, and serial builds and queries. The client ran on the host. These measurements cover the database workload. The complete GoodMem nano-node has a separate memory benchmark.
+
+Each run created a range-partitioned parent with one leaf for all 5,183 SciFact documents and a second leaf containing a control record. Creating the search index on the parent built two physical child indexes. All 300 queries searched the corpus leaf directly, with corpus order as the tiebreaker. The saved plans show each engine using the corpus index. Cross-partition ranking was outside this test. [Results, versions and query plans](extension-results.json)
+
+PGroonga used its default term-frequency score with OR across distinct query words and index scans enabled for scoring. ParadeDB used its disjunctive match operator. VectorChord used the original case and punctuation, counting SentencePiece token IDs for documents and queries on the client and scoring those sparse vectors in PostgreSQL. Google’s SDK maps Gemini 2.5 Flash and Pro to the same 262,144-piece model. The evaluator verifies the model SHA-256. [Google SDK mapping](https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py)
+
+To reproduce, use the SciFact archive and Python environment described above. Point libpq at a fresh database with the selected extension installed and enabled, using the extension versions in the results file. For pg_textsearch and ParadeDB preload their respective libraries on server startup. Run one command per database from the directory containing the archive, using the path to the evaluator in this repository.
+
+```sh
+python3 extensions.py pg_textsearch
+python3 extensions.py pg_search
+python3 extensions.py pg_search --english-stemmer
+python3 extensions.py pgroonga
+python3 extensions.py pgroonga --tf-idf
+python3 extensions.py pgroonga --stopwords /usr/share/postgresql/17/tsearch_data/english.stop
+python3 extensions.py pgroonga --tf-idf --stopwords /usr/share/postgresql/17/tsearch_data/english.stop
+pip install sentencepiece==0.2.3
+curl -fLo gemini.model https://raw.githubusercontent.com/google/gemma_pytorch/014acb7ac4563a5f77c76d7ff98f31b568c16508/tokenizer/gemma3_cleaned_262144_v2.spiece.model
+python3 extensions.py vchord_bm25 --model gemini.model
+```

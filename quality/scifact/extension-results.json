@@ -1,0 +1,234 @@
+{
+  "parade_stemmed": {
+    "engine": "pg_search",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "version": "0.27.1",
+    "metrics": {
+      "top1_hits": 166,
+      "top10_hits": 247,
+      "ndcg10": 0.68454
+    },
+    "index_definition": "bm25 (ordinal, (body::pdb.simple('stemmer=english'))) WITH (key_field='ordinal')",
+    "indexes": [
+      [
+        "control_ordinal_body_idx",
+        "control"
+      ],
+      [
+        "corpus_ordinal_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=10.00..25.57 rows=10 width=8)",
+      "  ->  Custom Scan (ParadeDB Base Scan) on corpus  (cost=10.00..25.57 rows=10 width=8)",
+      "        Table: corpus",
+      "        Index: corpus_ordinal_body_idx",
+      "        Segment Count: 1",
+      "        Exec Method: TopKScanExecState",
+      "        Scores: true",
+      "           TopK Order By: pdb.score() desc, ordinal asc",
+      "           TopK Limit: 10",
+      "        Tantivy Query: {\"with_index\":{\"query\":{\"match\":{\"field\":\"body\",\"value\":\"0-dimensional biomaterials show inductive properties.\",\"tokenizer\":null,\"distance\":null,\"transposition_cost_one\":null,\"prefix\":null,\"conjunction_mode\":false}}}}"
+    ]
+  },
+  "pg_search": {
+    "engine": "pg_search",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "version": "0.27.1",
+    "metrics": {
+      "top1_hits": 160,
+      "top10_hits": 241,
+      "ndcg10": 0.66058
+    },
+    "indexes": [
+      [
+        "control_ordinal_body_idx",
+        "control"
+      ],
+      [
+        "corpus_ordinal_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=10.00..17.23 rows=10 width=8)",
+      "  ->  Custom Scan (ParadeDB Base Scan) on corpus  (cost=10.00..17.23 rows=10 width=8)",
+      "        Table: corpus",
+      "        Index: corpus_ordinal_body_idx",
+      "        Segment Count: 1",
+      "        Exec Method: TopKScanExecState",
+      "        Scores: true",
+      "           TopK Order By: pdb.score() desc, ordinal asc",
+      "           TopK Limit: 10",
+      "        Tantivy Query: {\"with_index\":{\"query\":{\"match\":{\"field\":\"body\",\"value\":\"0-dimensional biomaterials show inductive properties.\",\"tokenizer\":null,\"distance\":null,\"transposition_cost_one\":null,\"prefix\":null,\"conjunction_mode\":false}}}}"
+    ]
+  },
+  "pg_textsearch": {
+    "engine": "pg_textsearch",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "version": "1.6.0",
+    "metrics": {
+      "top1_hits": 161,
+      "top10_hits": 254,
+      "ndcg10": 0.68808
+    },
+    "indexes": [
+      [
+        "control_body_idx",
+        "control"
+      ],
+      [
+        "corpus_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=2.87..31.83 rows=10 width=12)",
+      "  ->  Incremental Sort  (cost=2.87..15010.60 rows=5183 width=12)",
+      "        Sort Key: (bm25_get_current_score()), ordinal",
+      "        Presorted Key: (bm25_get_current_score())",
+      "        ->  Index Scan using corpus_body_idx on corpus  (cost=0.01..14777.37 rows=5183 width=12)",
+      "              Order By: (body <@> 'corpus_body_idx:0-dimensional biomaterials show inductive properties.'::bm25query)"
+    ]
+  },
+  "pgroonga": {
+    "engine": "pgroonga",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "version": "4.1.0",
+    "metrics": {
+      "top1_hits": 10,
+      "top10_hits": 54,
+      "ndcg10": 0.09558
+    },
+    "indexes": [
+      [
+        "control_body_idx",
+        "control"
+      ],
+      [
+        "corpus_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=2638.21..2638.22 rows=5 width=12)",
+      "  ->  Sort  (cost=2638.21..2638.22 rows=5 width=12)",
+      "        Sort Key: (pgroonga_score(tableoid, ctid)) DESC, ordinal",
+      "        ->  Index Scan using corpus_body_idx on corpus  (cost=0.00..2638.15 rows=5 width=12)",
+      "              Index Cond: (body &@~ '\"0\" OR \"dimensional\" OR \"biomaterials\" OR \"show\" OR \"inductive\" OR \"properties\"'::text)"
+    ]
+  },
+  "vchord_bm25": {
+    "engine": "vchord_bm25",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "version": "0.3.0",
+    "metrics": {
+      "top1_hits": 160,
+      "top10_hits": 234,
+      "ndcg10": 0.64676
+    },
+    "indexes": [
+      [
+        "control_tokens_idx",
+        "control"
+      ],
+      [
+        "corpus_tokens_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=5.67..7.99 rows=10 width=8)",
+      "  ->  Incremental Sort  (cost=5.67..1203.58 rows=5183 width=8)",
+      "        Sort Key: ((tokens <&> '(corpus_tokens_idx,\"{1407:1, 5082:1, 12108:1, 21303:1, 75096:1, 108130:1, 236761:1, 236771:1, 236772:1}\")'::bm25query)), ordinal",
+      "        Presorted Key: ((tokens <&> '(corpus_tokens_idx,\"{1407:1, 5082:1, 12108:1, 21303:1, 75096:1, 108130:1, 236761:1, 236771:1, 236772:1}\")'::bm25query))",
+      "        ->  Index Scan using corpus_tokens_idx on corpus  (cost=0.00..1022.79 rows=5183 width=8)",
+      "              Order By: (tokens <&> '(corpus_tokens_idx,\"{1407:1, 5082:1, 12108:1, 21303:1, 75096:1, 108130:1, 236761:1, 236771:1, 236772:1}\")'::bm25query)"
+    ]
+  },
+  "pgroonga_tfidf": {
+    "engine": "pgroonga",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "version": "4.1.0",
+    "metrics": {
+      "top1_hits": 85,
+      "top10_hits": 200,
+      "ndcg10": 0.46323
+    },
+    "index_definition": "pgroonga (body)",
+    "indexes": [
+      [
+        "control_body_idx",
+        "control"
+      ],
+      [
+        "corpus_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=2638.21..2638.22 rows=5 width=12)",
+      "  ->  Sort  (cost=2638.21..2638.22 rows=5 width=12)",
+      "        Sort Key: (pgroonga_score(tableoid, ctid)) DESC, ordinal",
+      "        ->  Index Scan using corpus_body_idx on corpus  (cost=0.00..2638.15 rows=5 width=12)",
+      "              Index Cond: (body &@~ '(\"\"\"0\"\" OR \"\"dimensional\"\" OR \"\"biomaterials\"\" OR \"\"show\"\" OR \"\"inductive\"\" OR \"\"properties\"\"\",,\"{scorer_tf_idf($index)}\",,,,)'::pgroonga_condition)"
+    ]
+  },
+  "pgroonga_stopwords": {
+    "engine": "pgroonga",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "version": "4.1.0",
+    "metrics": {
+      "top1_hits": 63,
+      "top10_hits": 153,
+      "ndcg10": 0.34327
+    },
+    "index_definition": "pgroonga (body)",
+    "indexes": [
+      [
+        "control_body_idx",
+        "control"
+      ],
+      [
+        "corpus_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=2638.21..2638.22 rows=5 width=12)",
+      "  ->  Sort  (cost=2638.21..2638.22 rows=5 width=12)",
+      "        Sort Key: (pgroonga_score(tableoid, ctid)) DESC, ordinal",
+      "        ->  Index Scan using corpus_body_idx on corpus  (cost=0.00..2638.15 rows=5 width=12)",
+      "              Index Cond: (body &@~ '\"0\" OR \"dimensional\" OR \"biomaterials\" OR \"show\" OR \"inductive\" OR \"properties\"'::text)"
+    ]
+  },
+  "pgroonga_tfidf_stopwords": {
+    "engine": "pgroonga",
+    "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "version": "4.1.0",
+    "metrics": {
+      "top1_hits": 91,
+      "top10_hits": 203,
+      "ndcg10": 0.47264
+    },
+    "index_definition": "pgroonga (body)",
+    "indexes": [
+      [
+        "control_body_idx",
+        "control"
+      ],
+      [
+        "corpus_body_idx",
+        "corpus"
+      ]
+    ],
+    "example_plan": [
+      "Limit  (cost=2638.21..2638.22 rows=5 width=12)",
+      "  ->  Sort  (cost=2638.21..2638.22 rows=5 width=12)",
+      "        Sort Key: (pgroonga_score(tableoid, ctid)) DESC, ordinal",
+      "        ->  Index Scan using corpus_body_idx on corpus  (cost=0.00..2638.15 rows=5 width=12)",
+      "              Index Cond: (body &@~ '(\"\"\"0\"\" OR \"\"dimensional\"\" OR \"\"biomaterials\"\" OR \"\"show\"\" OR \"\"inductive\"\" OR \"\"properties\"\"\",,\"{scorer_tf_idf($index)}\",,,,)'::pgroonga_condition)"
+    ]
+  }
+}
