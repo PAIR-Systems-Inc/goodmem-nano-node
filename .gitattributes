@@ -1,0 +1,4 @@
+vm/nano-initrd filter=lfs diff=lfs merge=lfs -text
+vm/vmlinuz-virt filter=lfs diff=lfs merge=lfs -text
+nano-256/zram.qcow2 filter=lfs diff=lfs merge=lfs -text
+vm/node.qcow2 filter=lfs diff=lfs merge=lfs -text

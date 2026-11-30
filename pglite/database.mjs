@@ -1,0 +1,12 @@
+import { PGlite } from '@electric-sql/pglite';
+import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { vector } from '@electric-sql/pglite-pgvector';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
+const db = await PGlite.create('/data/postgres', {extensions:{vector, pgcrypto, uuid_ossp, pg_trgm, btree_gist}});
+console.log((await db.query('SELECT version()')).rows);
+const server = new PGLiteSocketServer({db,host:'127.0.0.1',port:5432,maxConnections:80});
+await server.start();
+process.on('SIGTERM', async () => { await server.stop(); await db.close(); process.exit(0); });

@@ -1,0 +1,23 @@
+[
+  {
+    "trial": "zram-35260",
+    "swap_used_kib": 317072,
+    "zram_original_data_bytes": 317136896,
+    "zram_compressed_data_bytes": 80326285,
+    "zram_memory_used_bytes": 83906560
+  },
+  {
+    "trial": "zram-35261",
+    "swap_used_kib": 318552,
+    "zram_original_data_bytes": 314810368,
+    "zram_compressed_data_bytes": 80445375,
+    "zram_memory_used_bytes": 84258816
+  },
+  {
+    "trial": "zram-35262",
+    "swap_used_kib": 315836,
+    "zram_original_data_bytes": 311648256,
+    "zram_compressed_data_bytes": 79547802,
+    "zram_memory_used_bytes": 83210240
+  }
+]

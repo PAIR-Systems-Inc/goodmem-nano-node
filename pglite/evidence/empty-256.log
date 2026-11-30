@@ -1,0 +1,30 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1ubuntu1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+0EFC7B50+0EF07B50 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM..c[?7l[2J[0m.[    0.027554] RDSEED32 is broken. Disabling the corresponding CPUID bit.
+mount: mounting sysfs on /sys failed: Resource busy
+mount: mounting devtmpfs on /dev failed: Resource busy
+ip: can't find device 'zram'
+zram                   36864  0
+lz4_compress           24576  1 zram
+Setting up swapspace version 1, size = 402649088 bytes
+UUID=9bc180d2-f50c-445b-a232-db0db6ce38cb
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	393212		0		-2
+ip: can't find device 'overlay'
+overlay               217088  0
+used_kib 64176
+9191399dc2e1d22a7928d6c086bec564e29861294648084922418fe4f2605c77
+used_kib 203280
+used_kib 46216
+[    4.765115] Out of memory: Killed process 1128 (MainThread) total-vm:27185012kB, anon-rss:158820kB, file-rss:4kB, shmem-rss:0kB, UID:0 pgtables:2304kB oom_score_adj:0
+used_kib 61600
+docker ps -a; cat /proc/swaps; dmesg | grep -i 'Killed process' | tail -3; poweroff -f
+used_kib 57876
+[    4.765115] Out of memory: Killed process 1128 (MainThread) total-vm:27185012kB, anon-rss:158820kB, file-rss:4kB, shmem-rss:0kB, UID:0 pgtables:2304kB oom_score_adj:0
+used_kib 54968
+qemu-system-x86_64: terminating on signal 15 from pid 363579 (python3)

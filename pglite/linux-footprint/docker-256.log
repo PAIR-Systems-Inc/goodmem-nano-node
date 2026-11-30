@@ -1,0 +1,33 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1ubuntu1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+0EFC8B00+0EF08B00 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.033274] RDSEED32 is broken. Disabling the corresponding CPUID bit.
+mount: mounting sysfs on /sys failed: Resource busy
+mount: mounting devtmpfs on /dev failed: Resource busy
+ip: ioctl 0x8913 failed: No such device
+ip: can't find device 'eth0'
+ip: can't find device 'zram'
+zram                   36864  0
+lz4_compress           24576  1 zram
+Setting up swapspace version 1, size = 402649088 bytes
+UUID=fd6903a8-7758-4f15-bdd6-e448ec976ff7
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	393212		0		-2
+MEASURE alpine
+MemTotal:         222840 kB
+MemAvailable:     189800 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+ip: can't find device 'overlay'
+overlay               217088  0
+MEASURE docker
+MemTotal:         222840 kB
+MemAvailable:     160868 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+[    3.798174] reboot: Power down

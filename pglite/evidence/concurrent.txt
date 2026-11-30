@@ -1,0 +1,7 @@
+Same host, database, encoder and authenticated principal. Two CLI processes created separate spaces with UUID-based names and ran the two-document workload concurrently.
+Client A: memory create reported "Invalid or expired API key."
+Client B: two ingested documents and all three top-1 checks passed.
+Contemporaneous server errors:
+ERROR: bind message supplies 1 parameters, but prepared statement "" requires 0
+ERROR: bind message supplies 5 parameters, but prepared statement "" requires 2
+ERROR: portal "" cannot be run

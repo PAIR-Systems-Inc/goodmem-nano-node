@@ -1,0 +1,43 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1ubuntu1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+3EFC8B00+3EF08B00 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.038761] RDSEED32 is broken. Disabling the corresponding CPUID bit.
+mount: mounting sysfs on /sys failed: Resource busy
+mount: mounting devtmpfs on /dev failed: Resource busy
+ip: ioctl 0x8913 failed: No such device
+ip: can't find device 'eth0'
+ip: can't find device 'zram'
+zram                   36864  0
+lz4_compress           24576  1 zram
+Setting up swapspace version 1, size = 402649088 bytes
+UUID=f20fa5ac-378e-436d-abc5-f8b5ce161d2e
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	393212		0		-2
+MEASURE alpine
+MemTotal:         995832 kB
+MemAvailable:     867356 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+MEASURE before_node
+MemTotal:         995832 kB
+MemAvailable:     867196 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+DB_LISTENING
+MEASURE after_node
+MemTotal:         995832 kB
+MemAvailable:     324076 kB
+SwapTotal:        393212 kB
+SwapFree:         376208 kB
+minimum_sampled_available_kib 0
+[
+  {
+    version: 'PostgreSQL 19.0 (PGlite 0.6.1) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit'
+  }
+]
+[    3.228536] reboot: Power down

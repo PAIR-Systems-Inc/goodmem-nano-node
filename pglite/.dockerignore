@@ -1,0 +1,4 @@
+*
+!package*.json
+!database.mjs
+!Dockerfile

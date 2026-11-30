@@ -1,0 +1,48 @@
+#!/bin/sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+exec </dev/console >/dev/console 2>&1
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /sys/fs/cgroup
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+mount -t tmpfs tmpfs /run
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+mount -o remount,rw /
+ip link set lo up
+ip link set eth0 up
+ip addr add 10.0.2.15/24 dev eth0
+modprobe zram
+echo zstd > /sys/block/zram0/comp_algorithm
+echo 384M > /sys/block/zram0/disksize
+mkswap /dev/zram0 && swapon /dev/zram0
+cat /proc/swaps
+modprobe overlay
+dockerd --iptables=false --bridge=none --ip-forward=false --ip-masq=false --storage-driver=overlay2 >/run/docker.log 2>&1 &
+for i in $(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 1; done
+if ! docker info >/dev/null 2>&1; then cat /run/docker.log; exec sh; fi
+if ! test -f /var/lib/nano-installed; then
+  modprobe isofs
+  mkdir -p /mnt/media
+  mount -t iso9660 -o ro /dev/vdb /mnt/media || exec sh
+  docker load -i /mnt/media/stack.tar || exec sh
+  touch /var/lib/nano-installed
+  sync
+  echo NANO_BASE_READY
+  poweroff -f
+fi
+(while :; do awk '/MemTotal:/ {t=$2} /MemAvailable:/ {print "used_kib", t-$2}' /proc/meminfo; sleep 1; done) &
+if docker inspect server >/dev/null 2>&1; then
+  docker start db encoder server
+  echo NANO_STARTED
+  exec sh
+fi
+dbpass=$(cat /proc/sys/kernel/random/uuid)
+docker run -d --name db --network host -e POSTGRES_USER=goodmem -e POSTGRES_PASSWORD="$dbpass" -e POSTGRES_DB=goodmem pgvector/pgvector:0.8.1-pg17 -c shared_buffers=8MB -c max_connections=40
+docker run -d --name encoder --network host goodmem-nano-potion:2m
+for i in $(seq 1 50); do docker exec db pg_isready -U goodmem >/dev/null && break; sleep 1; done
+docker run -d --name server --network host -e DB_URL=jdbc:postgresql://127.0.0.1:5432/goodmem -e DB_USER=goodmem -e DB_PASSWORD="$dbpass" -e GOODMEM_TLS_DISABLED=true -e 'JAVA_TOOL_OPTIONS=-Xms24m -Xmx64m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1' ghcr.io/pair-systems-inc/goodmem/server:v1.0.332
+echo NANO_STARTED
+df -k /
+exec sh

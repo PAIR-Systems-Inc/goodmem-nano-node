@@ -1,0 +1,41 @@
+services:
+  db:
+    build: .
+    volumes:
+      - data:/data
+    ports:
+      - "127.0.0.1:${NANO_PORT:-35590}:9090"
+    healthcheck:
+      test: ["CMD","node","-e","const s=require('net').connect(5432,'127.0.0.1',()=>s.end());s.on('error',()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  migrate:
+    image: ghcr.io/pair-systems-inc/goodmem/server:v1.0.332
+    depends_on:
+      db:
+        condition: service_healthy
+    network_mode: service:db
+    volumes:
+      - ./Migrate.class:/study/Migrate.class:ro
+    entrypoint: ["java"]
+    command: ["-cp","/study:/app/lib/bc-fips.jar:/app/lib/bctls-fips.jar:/app/goodmem-server.jar","Migrate"]
+  encoder:
+    image: goodmem-nano-potion:2m
+    network_mode: service:db
+  server:
+    image: ghcr.io/pair-systems-inc/goodmem/server:v1.0.332
+    network_mode: service:db
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      encoder:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/postgres?prepareThreshold=0
+      DB_USER: postgres
+      DB_PASSWORD: isolated
+      GOODMEM_TLS_DISABLED: "true"
+      JAVA_TOOL_OPTIONS: "-Xms24m -Xmx64m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1"
+volumes:
+  data:

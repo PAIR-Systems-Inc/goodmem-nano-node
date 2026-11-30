@@ -1,0 +1,8 @@
+{
+  "guest_mib": 256,
+  "vcpus": 1,
+  "top1_queries_passed": 3,
+  "idle_mib": 179.5,
+  "peak_sampled_mib": 202.5,
+  "guest_disk_used_kib": 1940864
+}

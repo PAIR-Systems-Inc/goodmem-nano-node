@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+agent-profile/
+.client/
+node_modules/
+encoder/model/
+*.raw
+*.qcow2
+!/vm/node.qcow2
+!/nano-256/zram.qcow2

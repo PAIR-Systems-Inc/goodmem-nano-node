@@ -1,0 +1,97 @@
+{
+  "platform": "x86-64 KVM",
+  "model": "minishlab/potion-base-2M",
+  "swap_mib": 0,
+  "runs": [
+    {
+      "trial": "448",
+      "passed": false,
+      "guest_mib": 448
+    },
+    {
+      "trial": "452",
+      "passed": false,
+      "guest_mib": 452
+    },
+    {
+      "trial": "456",
+      "passed": true,
+      "guest_mib": 456,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 405.9,
+      "peak_sampled_mib": 406.9,
+      "guest_disk_used_kib": 1940944
+    },
+    {
+      "trial": "456-repeat",
+      "passed": false,
+      "guest_mib": 456
+    },
+    {
+      "trial": "460",
+      "passed": true,
+      "guest_mib": 460,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 407.0,
+      "peak_sampled_mib": 407.9,
+      "guest_disk_used_kib": 1940756
+    },
+    {
+      "trial": "464",
+      "passed": true,
+      "guest_mib": 464,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 406.5,
+      "peak_sampled_mib": 408.8,
+      "guest_disk_used_kib": 1940748
+    },
+    {
+      "trial": "464-repeat",
+      "passed": true,
+      "guest_mib": 464,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 408.3,
+      "peak_sampled_mib": 411.3,
+      "guest_disk_used_kib": 1940720
+    },
+    {
+      "trial": "464-third",
+      "passed": false,
+      "guest_mib": 464
+    },
+    {
+      "trial": "480",
+      "passed": true,
+      "guest_mib": 480,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 407.2,
+      "peak_sampled_mib": 409.7,
+      "guest_disk_used_kib": 1940716
+    },
+    {
+      "trial": "480-repeat",
+      "passed": true,
+      "guest_mib": 480,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 406.9,
+      "peak_sampled_mib": 408.0,
+      "guest_disk_used_kib": 1940716
+    },
+    {
+      "trial": "480-final",
+      "passed": true,
+      "guest_mib": 480,
+      "vcpus": 1,
+      "top1_queries_passed": 3,
+      "idle_mib": 409.0,
+      "peak_sampled_mib": 414.7,
+      "guest_disk_used_kib": 1940720
+    }
+  ]
+}

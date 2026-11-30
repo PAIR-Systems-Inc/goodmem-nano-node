@@ -1,0 +1,14 @@
+/dev/zram0                              partition	393212		0		-2
+used_kib 207652
+used_kib 709108
+used_kib 593892
+used_kib 715528
+Migrations applied: 25. Version: 1.25
+NANO_STARTED
+used_kib 830736
+used_kib 807888
+used_kib 812324
+used_kib 806960
+used_kib 787228
+/dev/zram0                              partition	393212		214152		-2
+[   20.768674] reboot: Power down

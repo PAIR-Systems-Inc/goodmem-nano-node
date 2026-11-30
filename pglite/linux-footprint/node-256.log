@@ -1,0 +1,38 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1ubuntu1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+0EFC8B00+0EF08B00 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.032333] RDSEED32 is broken. Disabling the corresponding CPUID bit.
+mount: mounting sysfs on /sys failed: Resource busy
+mount: mounting devtmpfs on /dev failed: Resource busy
+ip: ioctl 0x8913 failed: No such device
+ip: can't find device 'eth0'
+ip: can't find device 'zram'
+zram                   36864  0
+lz4_compress           24576  1 zram
+Setting up swapspace version 1, size = 402649088 bytes
+UUID=f10ae0e3-d5fb-4c52-8cfc-d36d0146e6d8
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	393212		0		-2
+MEASURE alpine
+MemTotal:         222844 kB
+MemAvailable:     184004 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+MEASURE before_node
+MemTotal:         222844 kB
+MemAvailable:     184528 kB
+SwapTotal:        393212 kB
+SwapFree:         393212 kB
+MEASURE after_node
+MemTotal:         222844 kB
+MemAvailable:     191196 kB
+SwapTotal:        393212 kB
+SwapFree:         393192 kB
+minimum_sampled_available_kib 9276
+[    3.768997] Out of memory: Killed process 981 (MainThread) total-vm:27024504kB, anon-rss:158952kB, file-rss:88kB, shmem-rss:0kB, UID:0 pgtables:2308kB oom_score_adj:0
+[    4.148321] reboot: Power down
