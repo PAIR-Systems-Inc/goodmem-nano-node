@@ -22,6 +22,8 @@ On the SciFact test set, the 64-dimensional Potion encoder retrieved a judged-re
 
 The small encoder missed a relevant abstract in the top ten on about half the queries. That matters when an agent relies on a single search to recover a past observation. Our next goal is to improve retrieval within the same 256 MiB budget. We plan to compare keyword, vector, and combined search on short agent memories, including cases where similar records mention the same device or symptom. We’ll report relevance alongside whole-node RAM and query latency as the demo evolves.
 
+![SciFact top-1 hits, top-10 hits and nDCG@10 for all evaluated methods](quality/scifact/scifact-quality.png)
+
 ## Comparison with the no-swap baseline
 
 Run `python3 benchmark.py 480` from the repository root to use the baseline without zram. The separate [PGlite experiment](pglite/README.md) documents database compatibility and startup memory.

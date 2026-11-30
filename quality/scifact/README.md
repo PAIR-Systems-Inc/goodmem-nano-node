@@ -8,6 +8,8 @@ The PostgreSQL 17.10 baseline indexes the same title and abstract in a single En
 
 Top-1 and top-10 counts give the number of queries with at least one judged-relevant result. nDCG@10 also gives more credit when relevant documents rank near the top. The overlap counts show how many queries each method answers within ten results.
 
+![SciFact top-1 hits, top-10 hits and nDCG@10 for all evaluated methods](scifact-quality.png)
+
 | Method | Top-1 hits / 300 | Top-10 hits / 300 | nDCG@10 |
 |---|---:|---:|---:|
 | All-zero control, expected | 0.07 | 0.65 | 0.001 |
@@ -68,3 +70,5 @@ python3 extensions.py vchord_bm25 --model gemini.model
 python3 extensions.py vchord_bm25 --pg-english --rankings vchord_english.ranks
 cmp pg_textsearch.ranks vchord_english.ranks
 ```
+
+To regenerate the chart from the checked-in result files, install Matplotlib and run `python3 plot_quality.py`.
