@@ -20,11 +20,14 @@ Top-1 and top-10 counts give the number of queries with at least one judged-rele
 | ParadeDB BM25 (English stemmer) | 166 | 247 | 0.685 |
 | PGroonga (default term-frequency score) | 10 | 54 | 0.096 |
 | PGroonga (default score, English query stop words removed) | 63 | 153 | 0.343 |
-| PGroonga (TF-IDF) | 85 | 200 | 0.463 |
-| PGroonga (TF-IDF, English query stop words removed) | 91 | 203 | 0.473 |
+| PGroonga (opt-in TF-IDF) | 85 | 200 | 0.463 |
+| PGroonga (opt-in TF-IDF, English query stop words removed) | 91 | 203 | 0.473 |
 | VectorChord BM25 (Gemini 2.5 SentencePiece) | 160 | 234 | 0.647 |
+| VectorChord BM25 (pg_textsearch English tokenization) | 161 | 254 | 0.688 |
 
 Potion found a relevant document in the top ten on five queries where SQLite BM25 missed. SQLite BM25 succeeded on 110 queries where Potion missed. Both succeeded on 144 and both missed on 41.
+
+VectorChord with PostgreSQL English tokenization returned the same ten documents in the same order as pg_textsearch on all 300 queries. Both scored 0.68808 nDCG@10. For SciFact inputs, pg_textsearch uses PostgreSQL’s English `to_tsvector` output and counts positions per lexeme. We applied that function to every document and query, assigned each distinct lexeme a unique integer ID, and passed its frequency to VectorChord. Both engines used their default BM25 parameters of k1 = 1.2 and b = 0.75. [pg_textsearch 1.6.0 tokenizer](https://github.com/timescale/pg_textsearch/blob/v1.6.0/src/access/build.c#L1106-L1156) · [VectorChord 0.3.0 scoring](https://github.com/tensorchord/VectorChord-bm25/blob/0.3.0/src/weight.rs)
 
 The PGroonga default scorer counts occurrences of any query word. For the claim “ADAR1 binds to Dicer to cleave pre-miRNA,” its first result was a paper about placebo-controlled trials. The only query word in its title and abstract was “to,” repeated 50 times, and its score was 50. Switching only the scorer to TF-IDF raised top-ten hits from 54 to 200 by downweighting words that occur across many abstracts. Removing PostgreSQL’s English stop words from the query raised that count to 203. All four PGroonga runs used the same index definition. [Groonga scorer documentation](https://groonga.org/docs/reference/scorers/scorer_tf_idf.html)
 
@@ -47,12 +50,12 @@ Each engine ran in a separate PostgreSQL 17 container with one CPU, 256 MiB of R
 
 Each run created a range-partitioned parent with one leaf for all 5,183 SciFact documents and a second leaf containing a control record. Creating the search index on the parent built two physical child indexes. All 300 queries searched the corpus leaf directly, with corpus order as the tiebreaker. The saved plans show each engine using the corpus index. Cross-partition ranking was outside this test. [Results, versions and query plans](extension-results.json)
 
-PGroonga used its default term-frequency score with OR across distinct query words and index scans enabled for scoring. ParadeDB used its disjunctive match operator. VectorChord used the original case and punctuation, counting SentencePiece token IDs for documents and queries on the client and scoring those sparse vectors in PostgreSQL. Google’s SDK maps Gemini 2.5 Flash and Pro to the same 262,144-piece model. The evaluator verifies the model SHA-256. [Google SDK mapping](https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py)
+PGroonga used its default term-frequency score with OR across distinct query words and index scans enabled for scoring. ParadeDB used its disjunctive match operator. The Gemini SentencePiece run used the original case and punctuation, counting SentencePiece token IDs for documents and queries on the client and scoring those sparse vectors in PostgreSQL. Google’s SDK maps Gemini 2.5 Flash and Pro to the same 262,144-piece model. The evaluator verifies the model SHA-256. [Google SDK mapping](https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py)
 
 To reproduce, use the SciFact archive and Python environment described above. Point libpq at a fresh database with the selected extension installed and enabled, using the extension versions in the results file. For pg_textsearch and ParadeDB preload their respective libraries on server startup. Run one command per database from the directory containing the archive, using the path to the evaluator in this repository.
 
 ```sh
-python3 extensions.py pg_textsearch
+python3 extensions.py pg_textsearch --rankings pg_textsearch.ranks
 python3 extensions.py pg_search
 python3 extensions.py pg_search --english-stemmer
 python3 extensions.py pgroonga
@@ -62,4 +65,6 @@ python3 extensions.py pgroonga --tf-idf --stopwords /usr/share/postgresql/17/tse
 pip install sentencepiece==0.2.3
 curl -fLo gemini.model https://raw.githubusercontent.com/google/gemma_pytorch/014acb7ac4563a5f77c76d7ff98f31b568c16508/tokenizer/gemma3_cleaned_262144_v2.spiece.model
 python3 extensions.py vchord_bm25 --model gemini.model
+python3 extensions.py vchord_bm25 --pg-english --rankings vchord_english.ranks
+cmp pg_textsearch.ranks vchord_english.ranks
 ```
