@@ -5,7 +5,7 @@ work=$(mktemp -d)
 echo "Build directory: $work"
 cp "$project"/build/{guest-init,boot.sh,make-base.sh} "$work/"
 mkdir "$work"/{alpine,encoder}
-cp "$project"/encoder/*.* "$work/encoder/"
+cp "$project"/encoder/{Dockerfile,encoder.py,fetch-model.sh,model.sha256} "$work/encoder/"
 "$work/encoder/fetch-model.sh"
 docker build -t goodmem-nano-potion:2m "$work/encoder"
 cd "$work"

@@ -16,6 +16,12 @@ The benchmark uses a disposable VM snapshot and temporary CLI profile. [256 MiB 
 
 The client writes two short notes to the same space. One identifies a failed optical transceiver as the cause of packet loss. The other records the cafeteria breakfast beverage. It searches for each note with different wording, checks the first hit's ID and text, then repeats the network query after both notes have been indexed. All three service containers run inside the guest. The gRPC test client runs on the host.
 
+## Retrieval quality on a small node
+
+On the SciFact test set, the 64-dimensional Potion encoder retrieved a judged-relevant abstract in the top ten for **149 of 300 queries**. BM25 did so for **254**, and MiniLM for **238**. Potion found evidence on five queries that BM25 missed. These results come from exact ranking on the host. The 256 MiB VM test measures end-to-end operation on two short notes. [Benchmark methods and results](quality/scifact/README.md)
+
+The small encoder missed a relevant abstract in the top ten on about half the queries. That matters when an agent relies on a single search to recover a past observation. Our next goal is to improve retrieval within the same 256 MiB budget. We plan to compare keyword, vector, and combined search on short agent memories, including cases where similar records mention the same device or symptom. We’ll report relevance alongside whole-node RAM and query latency as the demo evolves.
+
 ## Comparison with the no-swap baseline
 
 Run `python3 benchmark.py 480` from the repository root to use the baseline without zram. The separate [PGlite experiment](pglite/README.md) documents database compatibility and startup memory.
