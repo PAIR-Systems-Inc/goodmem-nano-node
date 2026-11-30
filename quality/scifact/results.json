@@ -24,5 +24,10 @@
     "bm25_only": 110,
     "both": 144,
     "potion_only": 5
+  },
+  "PostgreSQL tsvector": {
+    "top1_hits": 137,
+    "top10_hits": 222,
+    "ndcg10": 0.58219
   }
 }

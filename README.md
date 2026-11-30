@@ -18,7 +18,7 @@ The client writes two short notes to the same space. One identifies a failed opt
 
 ## Retrieval quality on a small node
 
-On the SciFact test set, the 64-dimensional Potion encoder retrieved a judged-relevant abstract in the top ten for **149 of 300 queries**. BM25 did so for **254**, and MiniLM for **238**. Potion found evidence on five queries that BM25 missed. These results come from exact ranking on the host. The 256 MiB VM test measures end-to-end operation on two short notes. [Benchmark methods and results](quality/scifact/README.md)
+On the SciFact test set, the 64-dimensional Potion encoder retrieved a judged-relevant abstract in the top ten for **149 of 300 queries**. SQLite BM25 did so for **254**, MiniLM for **238**, and PostgreSQL full-text search for **222**. Potion found evidence on five queries that BM25 missed. These results come from exact ranking on the host. The 256 MiB VM test measures end-to-end operation on two short notes. [Benchmark methods and results](quality/scifact/README.md)
 
 The small encoder missed a relevant abstract in the top ten on about half the queries. That matters when an agent relies on a single search to recover a past observation. Our next goal is to improve retrieval within the same 256 MiB budget. We plan to compare keyword, vector, and combined search on short agent memories, including cases where similar records mention the same device or symptom. We’ll report relevance alongside whole-node RAM and query latency as the demo evolves.
 

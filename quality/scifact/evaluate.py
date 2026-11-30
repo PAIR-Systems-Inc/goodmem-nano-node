@@ -1,4 +1,5 @@
-"""Evaluate the two local /embed endpoints on the BEIR SciFact test archive."""
+"""Evaluate dense and lexical retrieval on the BEIR SciFact test archive."""
+import argparse
 import collections
 import csv
 import hashlib
@@ -14,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import psycopg
 
 archive = Path("scifact.zip")
 assert hashlib.md5(archive.read_bytes()).hexdigest() == "5f7d1de60b170fc8027bb7898e2efca1"
@@ -72,11 +74,46 @@ def lexical():
         rankings.append([i-1 for i, in rows])
     return rankings
 
+def postgres_lexical():
+    rankings = []
+    with psycopg.connect() as conn, conn.cursor() as cur:
+        cur.execute("CREATE TEMP TABLE scifact_docs (ordinal integer PRIMARY KEY, body text)")
+        with cur.copy("COPY scifact_docs (ordinal, body) FROM STDIN") as writer:
+            for ordinal, body in enumerate(texts):
+                writer.write_row((ordinal, body))
+        cur.execute("""
+            ALTER TABLE scifact_docs ADD COLUMN terms tsvector
+            GENERATED ALWAYS AS (to_tsvector('english', body)) STORED
+        """)
+        cur.execute("CREATE INDEX ON scifact_docs USING gin (terms)")
+        cur.execute("ANALYZE scifact_docs")
+        for question in questions:
+            cur.execute("""
+                WITH query AS (
+                    SELECT string_agg(array_to_tsvector(ARRAY[term])::text, ' | ')::tsquery AS q
+                    FROM unnest(tsvector_to_array(to_tsvector('english', %s))) AS t(term)
+                )
+                SELECT ordinal FROM scifact_docs CROSS JOIN query
+                WHERE terms @@ q
+                ORDER BY ts_rank(terms, q) DESC, ordinal
+                LIMIT 10
+            """, (question,))
+            rankings.append([ordinal for ordinal, in cur.fetchall()])
+    return rankings
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--postgres-only", action="store_true", help="Run only the tsvector baseline")
+    args = parser.parse_args()
+    result = {"PostgreSQL tsvector": evaluate(postgres_lexical())}
+    if args.postgres_only:
+        print(json.dumps(result, indent=2))
+        raise SystemExit(0)
     with ThreadPoolExecutor(max_workers=2) as pool:
         models = {k: pool.submit(dense, port) for k,port in [("Potion",int(os.getenv("POTION_PORT",35981))),("MiniLM",int(os.getenv("MINILM_PORT",35982)))]}
         baseline = lexical()
-        result = {"SQLite FTS5 BM25": evaluate(baseline)}
+        result["SQLite FTS5 BM25"] = evaluate(baseline)
         for k,f in models.items():
             ranked = f.result()
             result[k] = evaluate(ranked)
