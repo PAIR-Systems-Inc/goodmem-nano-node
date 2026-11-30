@@ -1,0 +1,28 @@
+{
+  "SQLite FTS5 BM25": {
+    "top1_hits": 167,
+    "top10_hits": 254,
+    "ndcg10": 0.68743
+  },
+  "Potion": {
+    "top1_hits": 77,
+    "top10_hits": 149,
+    "ndcg10": 0.35908
+  },
+  "MiniLM": {
+    "top1_hits": 151,
+    "top10_hits": 238,
+    "ndcg10": 0.6456
+  },
+  "zero_expected": {
+    "top1_hits": 0.06540613544279375,
+    "top10_hits": 0.6538470818097777,
+    "ndcg10": 0.0008996406122792363
+  },
+  "top10_overlap": {
+    "neither": 41,
+    "bm25_only": 110,
+    "both": 144,
+    "potion_only": 5
+  }
+}
